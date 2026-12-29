@@ -266,11 +266,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .map-pin.is-next .map-dot { background: var(--surface); border: 2px dashed var(--ink); }
 /* Wunschziel: Stern im leeren Punkt, sonst (mit gelaufenen Orten zusammengefasst) als kleine Marke am Rand */
 .map-pin.is-wish .map-dot { background: var(--surface); border-color: var(--ink); color: var(--ink); }
-.map-pin.has-wish .map-dot::after { content: "★"; line-height: 1; }
-.map-pin.has-wish:not(.is-wish) .map-dot::after {
-  position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; display: grid; place-items: center; font-size: .7rem;
-  color: var(--ink); background: var(--surface); border: 1px solid var(--ink); border-radius: 50%;
+/* Stern als Form statt Schriftzeichen: sitzt in jeder Schrift genau in der Mitte */
+.map-pin.has-wish .map-dot::after {
+  content: ""; width: 12px; height: 12px; background: currentColor;
+  clip-path: polygon(50% 0, 62.3% 33%, 97.6% 34.5%, 70% 56.5%, 79.4% 90.5%, 50% 71%, 20.6% 90.5%, 30% 56.5%, 2.4% 34.5%, 37.7% 33%);
 }
+.map-pin.has-wish:not(.is-wish) .map-dot::before {
+  content: ""; position: absolute; top: -9px; right: -9px; width: 18px; height: 18px;
+  background: var(--surface); border: 1px solid var(--ink); border-radius: 50%;
+}
+.map-pin.has-wish:not(.is-wish) .map-dot::after { position: absolute; top: -6px; right: -6px; background: var(--ink); }
 .map-label {
   position: absolute; left: calc(100% + .35rem); white-space: nowrap; font-size: .85rem; font-weight: 600; line-height: 1.4;
   background: var(--surface); border-radius: 3px; padding: 0 .35rem; pointer-events: none;
