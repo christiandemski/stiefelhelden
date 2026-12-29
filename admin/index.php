@@ -36,15 +36,15 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f4f5f9">
+  <meta name="theme-color" content="#ffffff">
   <meta name="csrf" content="<?= e($csrf) ?>">
   <title>Pflege · Stiefelhelden</title>
   <link rel="icon" href="../assets/logo.jpg">
   <link rel="stylesheet" href="../assets/vendor/fonts/open-sans.css">
   <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="admin.css">
-  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=2">
+  <script src="../theme.js?v=2"></script>
 </head>
 <body class="<?= $view === 'editor' ? 'has-savebar' : '' ?>">
 
@@ -55,15 +55,15 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
         <span>Stiefelhelden <span class="brand-sub">Pflege</span></span>
       </a>
       <div class="d-flex align-items-center gap-2">
-        <a class="btn btn-sm btn-outline-secondary rounded-pill d-none d-sm-inline-block" href="../" target="_blank" rel="noopener">Seite ansehen ↗</a>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dunklen Modus einschalten">
+        <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-block" href="../" target="_blank" rel="noopener">Seite ansehen</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dunklen Modus einschalten">
           <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
           <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
         <?php if ($view === 'editor'): ?>
           <form method="post" class="m-0">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <button class="btn btn-sm btn-outline-secondary rounded-pill" name="action" value="logout">Abmelden</button>
+            <button class="btn btn-sm btn-outline-secondary" name="action" value="logout">Abmelden</button>
           </form>
         <?php endif; ?>
       </div>
@@ -73,7 +73,6 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
 <?php if ($view === 'setup'): ?>
   <main class="container auth-wrap">
     <div class="tile">
-      <p class="eyebrow text-accent">Einrichtung</p>
       <h1 class="section-title mb-3">Noch kein Passwort gesetzt.</h1>
       <p>Einmal auf der Kommandozeile im Projektordner ausführen:</p>
       <pre class="code"><code>ddev exec php admin/set-password.php</code></pre>
@@ -84,14 +83,13 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
 <?php elseif ($view === 'login'): ?>
   <main class="container auth-wrap">
     <form method="post" class="tile">
-      <p class="eyebrow text-accent">Pflege</p>
       <h1 class="section-title mb-4">Anmelden</h1>
       <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
       <input type="hidden" name="action" value="login">
       <label class="form-label" for="pw">Passwort</label>
       <input class="form-control form-control-lg mb-3" type="password" id="pw" name="password" autocomplete="current-password" required autofocus>
-      <button class="btn btn-green rounded-pill px-4">Anmelden</button>
+      <button class="btn btn-green px-4">Anmelden</button>
     </form>
   </main>
 
@@ -122,7 +120,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
 
         <section class="tile admin-section" id="s-texte">
           <h2>Texte</h2>
-          <p class="hint">Die festen Texte der Seite. <code>*Wort*</code> wird hervorgehoben (in der Startkachel grün). Feld leeren = Standardtext.</p>
+          <p class="hint">Die festen Texte der Seite. <code>*Wort*</code> wird hervorgehoben (im Startbereich grün). Feld leeren = Standardtext.</p>
           <div class="row g-3" data-render="texte"></div>
         </section>
 
@@ -141,7 +139,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
         <section class="tile admin-section" id="s-rennen">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="m-0">Rennen</h2>
-            <button type="button" class="btn btn-green btn-sm rounded-pill px-3" data-act="add-race">+ Rennen</button>
+            <button type="button" class="btn btn-green btn-sm px-3" data-act="add-race">+ Rennen</button>
           </div>
           <p class="hint">Neueste zuerst. Wer nicht dabei war: Haken raus. Dabei, aber nicht gestartet oder nicht ins Ziel gekommen: DNS bzw. DNF wählen. Das Rennen zählt trotzdem als „zusammen“.</p>
           <div data-render="rennen"></div>
@@ -150,7 +148,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
         <section class="tile admin-section" id="s-orte">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="m-0">Orte</h2>
-            <button type="button" class="btn btn-green btn-sm rounded-pill px-3" data-act="geo-all">Fehlende suchen</button>
+            <button type="button" class="btn btn-green btn-sm px-3" data-act="geo-all">Fehlende suchen</button>
           </div>
           <p class="hint">Für die Karte. Die Orte kommen von selbst aus den Rennen. „Suchen“ holt die Koordinaten bei OpenStreetMap (bei „Essen/Mülheim“ wird nach „Essen“ gesucht). Passt ein Treffer nicht, Koordinaten von Hand eintragen – z.&nbsp;B. aus einer Karten-App per Rechtsklick auf den Ort.</p>
           <div data-render="orte"></div>
@@ -159,7 +157,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
         <section class="tile admin-section" id="s-liste">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="m-0">Die Liste</h2>
-            <button type="button" class="btn btn-green btn-sm rounded-pill px-3" data-act="add-wish">+ Eintrag</button>
+            <button type="button" class="btn btn-green btn-sm px-3" data-act="add-wish">+ Eintrag</button>
           </div>
           <p class="hint">Rennen, die ihr noch laufen wollt. Haken setzen, wenn geschafft.</p>
           <div data-render="liste"></div>
@@ -168,7 +166,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
         <section class="tile admin-section" id="s-links">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="m-0">Links</h2>
-            <button type="button" class="btn btn-green btn-sm rounded-pill px-3" data-act="add-link">+ Link</button>
+            <button type="button" class="btn btn-green btn-sm px-3" data-act="add-link">+ Link</button>
           </div>
           <p class="hint">Erscheinen unten auf der Seite, z.&nbsp;B. Instagram oder Strava.</p>
           <div data-render="links"></div>
@@ -186,14 +184,14 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
   <div class="savebar">
     <div class="container d-flex align-items-center justify-content-end gap-3">
       <span class="save-status" id="save-status" aria-live="polite">Alles gespeichert.</span>
-      <button type="button" class="btn btn-green rounded-pill px-4" id="save" disabled>Speichern</button>
+      <button type="button" class="btn btn-green px-4" id="save" disabled>Speichern</button>
     </div>
   </div>
 
   <script type="application/json" id="content-data"><?= to_json(load_content()) ?></script>
   <script type="application/json" id="anzeige-def"><?= json_encode(ANZEIGE, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
   <script type="application/json" id="texte-def"><?= json_encode(array_map(fn ($t) => ['label' => $t[0], 'rows' => $t[3]], TEXTE), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=2"></script>
 <?php endif; ?>
 </body>
 </html>

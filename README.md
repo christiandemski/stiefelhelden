@@ -6,7 +6,7 @@ Team-Seite mit kleinem Backend zur Pflege. Kein Build, kein Framework, keine Dat
 |-------------------------|------------------------------------------------------------------------|
 | `index.html`            | Die Seite                                                              |
 | `style.css`             | Gestaltung, Farben für Hell und Dunkel oben in den `[data-bs-theme]`-Blöcken |
-| `main.js`               | Baut Kacheln, Bestzeiten, Rennen und Liste aus `data.js`               |
+| `main.js`               | Baut Kennzahlen, Bestzeiten, Rennen und Liste aus `data.js`               |
 | `theme.js`              | Hell/Dunkel: folgt dem System, Schalter merkt sich die Wahl            |
 | `data.js`               | **Wird vom Backend erzeugt** – nicht von Hand bearbeiten, nicht im Repo |
 | `data/stiefel.json`     | Die eigentlichen Inhalte (Quelle für `data.js`), nicht im Repo          |
@@ -37,7 +37,7 @@ Im Backend unter `/admin/` anmelden. Bereiche: Allgemein, Texte, Nächster Start
 - Zeiten als `mm:ss` oder `h:mm:ss`. Wer nicht dabei war: Haken raus. Dabei, aber nicht gestartet bzw. nicht ins Ziel gekommen: DNS bzw. DNF wählen (dann ohne Zeit und nicht für Bestzeiten; das Rennen zählt trotzdem als „zusammen“).
 - Unter „Allgemein → Auf der Seite zeigen“ lassen sich Zeiten, Startnummern, DNS/DNF und der Bereich „Bestzeiten“ ausblenden – wenn es eher um die Erlebnisse als um die Uhr gehen soll. Die Angaben bleiben im Backend erhalten.
 - Unter „Texte“ stehen die festen Texte der Seite (Überschriften, die Geschichte der Runde, Fußzeile). `*Wort*` wird hervorgehoben, ein leeres Feld setzt den Standardtext zurück.
-- Die Rennliste ist nach Jahren gegliedert (neuestes Jahr offen, Jahresband zum Springen). Rennen mit Foto oder Notiz erscheinen als große Erlebnis-Kacheln, die übrigen als kompakte Zeilen.
+- Die Rennliste ist nach Jahren gegliedert (neuestes Jahr offen, Jahresband zum Springen). Rennen mit Fotos erscheinen groß, die übrigen als Zeilen mit einer Spalte je Person; Notizen stehen jeweils direkt beim Rennen.
 - Karte: Unter „Orte“ stehen alle Orte aus den Rennen. „Suchen“ bzw. „Fehlende suchen“ holt die Koordinaten bei OpenStreetMap (Nominatim) – nur aus dem Backend, Besucher der Seite rufen nichts Externes ab. Falsche Treffer von Hand korrigieren. Die Karte erscheint, sobald mindestens ein Ort Koordinaten hat; nahe beieinander liegende Orte werden zu einem Punkt zusammengefasst.
 - Die Pace und die Kennzahlen oben (Rennen, davon zusammen, km Seite an Seite) rechnet die Seite selbst aus.
 - Der nächste Start blendet sich nach seinem Datum von selbst aus.

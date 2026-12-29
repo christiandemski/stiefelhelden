@@ -9,9 +9,8 @@
   const apply = (t) => {
     document.documentElement.setAttribute("data-bs-theme", t);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = t === "dark" ? "#06052a" : "#f4f5f9";
+    if (meta) meta.content = t === "dark" ? "#07062b" : "#ffffff";
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
-      b.setAttribute("aria-pressed", t === "dark");
       b.setAttribute("aria-label", t === "dark" ? "Hellen Modus einschalten" : "Dunklen Modus einschalten");
     });
   };

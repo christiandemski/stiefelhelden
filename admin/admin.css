@@ -2,25 +2,26 @@
 
 .brand-sub { font-weight: 400; color: var(--muted); margin-left: .25rem; }
 .auth-wrap { max-width: 520px; padding-top: clamp(3rem, 10vh, 6rem); }
-.code { background: var(--surface-2); border: 1px solid var(--line); border-radius: .75rem; padding: .9rem 1rem; }
+.code { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; }
 
 /* Formularfelder im Seiten-Look */
 .form-control, .form-select {
-  background-color: var(--surface-2); border-color: var(--line); color: var(--ink); border-radius: .75rem;
+  background-color: var(--surface); border-color: var(--field); color: var(--ink); border-radius: var(--radius);
 }
 .form-control:focus, .form-select:focus {
   background-color: var(--surface); color: var(--ink);
-  border-color: var(--green); box-shadow: 0 0 0 .2rem var(--green-soft);
+  border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus);
 }
-.form-control::placeholder { color: var(--muted); opacity: .7; }
-.form-label { font-size: .8rem; font-weight: 700; color: var(--muted); margin-bottom: .3rem; }
+.form-control::placeholder { color: var(--muted); opacity: .8; }
+.form-check-input:not(:checked) { border-color: var(--field); }
+.form-label { font-size: .9rem; font-weight: 600; color: var(--ink); margin-bottom: .3rem; }
 .form-check-input:checked { background-color: var(--active-bg); border-color: var(--active-bg); }
-.form-check-input:focus { border-color: var(--green); box-shadow: 0 0 0 .2rem var(--green-soft); }
+.form-check-input:focus { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
 [data-bs-theme="dark"] .form-switch .form-check-input:checked { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2301004e'/%3e%3c/svg%3e"); }
 
 /* Seitennavigation */
 .admin-nav { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 2px; }
-.admin-nav a { padding: .55rem .9rem; border-radius: .9rem; text-decoration: none; font-weight: 600; color: var(--muted); }
+.admin-nav a { padding: .55rem .9rem; border-radius: var(--radius); text-decoration: none; font-weight: 600; color: var(--muted); }
 .admin-nav a:hover { background: rgba(var(--ink-rgb), .06); color: var(--ink); }
 @media (max-width: 991.98px) {
   .admin-nav { position: static; flex-direction: row; overflow-x: auto; white-space: nowrap; }
@@ -28,22 +29,25 @@
 
 /* Bereiche */
 .admin-section { margin-bottom: 1.5rem; scroll-margin-top: 84px; }
-.admin-section h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: .25rem; }
-.admin-section .hint { color: var(--muted); font-size: .92rem; margin: .25rem 0 1.25rem; }
+.admin-section h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: .75rem; }
+.admin-section .hint { color: var(--muted); font-size: .92rem; margin: .5rem 0 1.25rem; }
+.admin-section h2 + .hint { margin-top: -.25rem; }
 .sub + .sub { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .sub h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
 
 .row-tools { display: flex; gap: 4px; }
 .icon-btn {
-  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--line);
   background: var(--surface); color: var(--muted); font-weight: 700; line-height: 1;
 }
 .icon-btn:hover { color: var(--ink); border-color: var(--muted); }
 .icon-btn.danger:hover { color: #fff; background: #d63a3a; border-color: #d63a3a; }
 
+.table-responsive { position: relative; }  /* sonst ragen visually-hidden-Texte über den Bildschirm */
+
 /* Kompakte Tabelle (Bestzeiten): Kopfzeile einmal, Zeilen dicht */
 .compact-table { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--line); min-width: 560px; }
-.compact-table th { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .35rem .3rem; border-bottom-width: 1px; }
+.compact-table th { font-size: .9rem; font-weight: 600; color: var(--muted); padding: .35rem .3rem; border-bottom-width: 1px; }
 .compact-table td { padding: .3rem; border-bottom: 0; }
 .compact-table .w-dist { width: 22%; }
 .compact-table .w-time { width: 16%; }
@@ -56,16 +60,18 @@
 .compact-table .w-geo { width: 96px; }
 .compact-table .form-check-input { width: 1.25rem; height: 1.25rem; }
 .compact-table .row-tools { justify-content: flex-end; }
-.compact-table .icon-btn { width: 30px; height: 30px; font-size: .85rem; }
+.compact-table .icon-btn { width: 32px; height: 32px; }
 
 /* Pro Person: gelaufen + Zeit */
-.runner-time { display: flex; flex-direction: column; gap: .4rem; padding: .75rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
+.runner-time { display: flex; flex-direction: column; gap: .4rem; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .runner-time .nr-input { flex: 0 0 7.5rem; }
 .runner-time .status-select { width: auto; flex: none; }
 .runner-time .form-control:disabled { opacity: .45; }
 
+.runner-time > :first-child { flex-wrap: wrap; }
+
 /* Rennen zum Aufklappen */
-.race-edit { border: 1px solid var(--line); border-radius: 1rem; padding: .85rem 1.1rem; margin-bottom: .6rem; background: var(--surface); }
+.race-edit { border: 1px solid var(--line); border-radius: var(--radius); padding: .85rem 1.1rem; margin-bottom: .6rem; background: var(--surface); }
 .race-edit[open] { background: var(--surface-2); }
 .race-edit summary { display: flex; gap: 1rem; align-items: baseline; cursor: pointer; list-style: none; }
 .race-edit summary::-webkit-details-marker { display: none; }
@@ -73,32 +79,34 @@
 .race-edit[open] summary::before { transform: rotate(90deg); }
 .sum-date { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; min-width: 6.5rem; }
 .sum-name { font-weight: 700; flex: 1; }
-.sum-km { color: var(--muted); font-size: .9rem; }
+.sum-km { white-space: nowrap; color: var(--muted); font-size: .9rem; }
 
 /* Fotos je Rennen */
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; }
 .photo-item { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
-.photo-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .75rem; background: var(--line); }
+.photo-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--line); }
 .photo-tools { display: flex; gap: 4px; justify-content: center; }
 .photo-add {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
-  aspect-ratio: 4 / 3; border: 2px dashed var(--line); border-radius: .75rem; cursor: pointer;
+  aspect-ratio: 4 / 3; border: 2px dashed var(--field); border-radius: var(--radius); cursor: pointer;
   color: var(--muted); font-weight: 700; transition: border-color .2s, color .2s;
 }
-.photo-add:hover, .photo-add:focus-within { border-color: var(--green); color: var(--ink); }
+.photo-add:hover, .photo-add:focus-within { border-color: var(--focus); color: var(--ink); }
 .photo-add small { font-weight: 400; font-size: .75rem; }
 
 .backup-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .backup-list li:last-child { border-bottom: 0; }
 
+@media (max-width: 575.98px) {
+  .sum-date { min-width: 0; }
+  .race-edit summary { gap: .6rem; }
+}
+
 /* Speicherleiste */
 .has-savebar { padding-bottom: 88px; }
 .savebar {
   position: fixed; inset: auto 0 0; z-index: 1030; padding: .85rem 0;
-  background: var(--nav-bg); border-top: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  background: var(--bg); border-top: 1px solid var(--line);
 }
 .save-status { color: var(--muted); font-size: .92rem; }
 .save-status.is-dirty { color: var(--ink); font-weight: 700; }
-.save-status.is-dirty::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffb703; margin-right: .5rem; }
-.savebar .btn:disabled { opacity: .45; }

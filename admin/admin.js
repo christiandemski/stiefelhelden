@@ -13,7 +13,7 @@
   S.orte = S.orte && !Array.isArray(S.orte) ? S.orte : {};
   let dirty = false;
 
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => new Date().toLocaleDateString("sv");  // JJJJ-MM-TT in Ortszeit
   const fmtDate = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("de-DE") : "ohne Datum";
 
   // ---------- Pfade wie "rennen.3.zeiten.susen" ----------
@@ -113,7 +113,7 @@
       return `<div class="sub">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h3>${esc(S.laeufer[id])}</h3>
-          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-act="add-pb" data-id="${id}">+ Bestzeit</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-act="add-pb" data-id="${id}">+ Bestzeit</button>
         </div>
         ${rows.length ? `<div class="table-responsive"><table class="table compact-table align-middle m-0">
           <thead><tr><th class="w-dist">Distanz</th><th class="w-time">Zeit</th><th>Rennen</th><th class="w-year">Jahr</th><th class="w-tools"><span class="visually-hidden">Aktionen</span></th></tr></thead>
@@ -174,7 +174,7 @@
             </div></div>
             ${textarea("Notiz (ein Satz, optional)", `rennen.${i}.notiz`)}
             <div class="col-12">${photosHTML(i)}</div>
-            <div class="col-12 text-end"><button type="button" class="btn btn-outline-danger btn-sm rounded-pill" data-act="del" data-path="rennen.${i}">Rennen löschen</button></div>
+            <div class="col-12 text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-act="del" data-path="rennen.${i}">Rennen löschen</button></div>
           </div>
         </details>`;
       }).join("");
@@ -192,7 +192,7 @@
               ${found.has(ort) ? `<div class="form-text mt-0">${esc(found.get(ort))}</div>` : ""}</td>
             <td><input class="form-control form-control-sm" type="number" step="any" inputmode="decimal" data-ort="${i}" data-coord="lat" value="${esc(o.lat)}" placeholder="51.4556" aria-label="Breite ${esc(ort)}"></td>
             <td><input class="form-control form-control-sm" type="number" step="any" inputmode="decimal" data-ort="${i}" data-coord="lon" value="${esc(o.lon)}" placeholder="7.0116" aria-label="Länge ${esc(ort)}"></td>
-            <td class="text-end"><button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-act="geo" data-i="${i}">Suchen</button></td>
+            <td class="text-end"><button type="button" class="btn btn-outline-secondary btn-sm" data-act="geo" data-i="${i}">Suchen</button></td>
           </tr>`;
         }).join("")}</tbody>
       </table></div>`;
@@ -364,6 +364,7 @@
       const ks = b.dataset.path.split(".");
       const i = Number(ks.pop());
       const arr = getAt(ks.join("."));
+      if (act === "del" && ks[0] === "rennen" && ks.length === 1 && !confirm(`„${arr[i].name || "Neues Rennen"}“ löschen?`)) return;
       if (act === "del") arr.splice(i, 1);
       else {
         const j = act === "up" ? i - 1 : i + 1;
@@ -384,7 +385,8 @@
       headers: body ? { "Content-Type": "application/json", "X-CSRF-Token": CSRF } : {},
       body: body ? JSON.stringify(body) : undefined,
       credentials: "same-origin",
-    });
+    }).catch(() => null);
+    if (!res) return { ok: false, data: { error: "Keine Verbindung zum Server. Bitte noch einmal versuchen." } };
     const data = await res.json().catch(() => ({ error: "Unerwartete Antwort vom Server." }));
     if (res.status === 401) data.error = 'Die Anmeldung ist abgelaufen. <a href="./">Neu anmelden</a> (Änderungen vorher kopieren).';
     return { ok: res.ok, data };
@@ -398,6 +400,7 @@
     if (!dirty) return;
     saveBtn.disabled = true;
     status.textContent = "Speichert …";
+    const sent = JSON.stringify(S);
     const { ok, data } = await api("save", S);
     if (!ok) {
       showError(data);
@@ -405,8 +408,12 @@
       saveBtn.disabled = false;
       return;
     }
-    S = data.content;
     $("#alerts").innerHTML = "";
+    // Während des Speicherns weitergetippt: Eingaben behalten, nicht mit dem Serverstand überschreiben
+    if (JSON.stringify(S) !== sent) { setDirty(true); loadBackups(); return; }
+    const wasOpen = S.rennen.map((r) => open.has(r));
+    S = data.content;
+    S.rennen.forEach((r, i) => { if (wasOpen[i]) open.add(r); });  // offene Rennen bleiben offen
     render();
     setDirty(false);
     status.textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
@@ -488,7 +495,7 @@
     if (!ok) { el.innerHTML = empty(data.error || "Konnte Sicherungen nicht laden."); return; }
     el.innerHTML = data.backups.length ? `<ul class="list-unstyled m-0 backup-list">${data.backups.map((b) => `<li>
         <span>${new Date(b.time * 1000).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}</span>
-        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-act="restore" data-file="${esc(b.file)}">Wiederherstellen</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-act="restore" data-file="${esc(b.file)}">Wiederherstellen</button>
       </li>`).join("")}</ul>` : empty("Noch keine Sicherungen – die erste entsteht beim ersten Speichern.");
   };
 

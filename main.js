@@ -2,7 +2,6 @@
   const D = window.STIEFEL;
   const people = Object.keys(D.laeufer);        // Reihenfolge aus data.js
   const name = (id) => D.laeufer[id];
-  const pcls = (id) => "p" + people.indexOf(id);  // p0 / p1 -> Farbe je Person
   const $ = (sel) => document.querySelector(sel);
   const put = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; return el; };
 
@@ -10,6 +9,9 @@
 
   const fmtDate = (iso) =>
     new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+  // In der Rennliste steht das Jahr schon darüber
+  const fmtDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "short" });
 
   const fmtKm = (km) => km.toLocaleString("de-DE", { maximumFractionDigits: 1 });
   const num = (s) => parseFloat(String(s).replace(",", "."));
@@ -58,16 +60,13 @@
     const days = Math.round((new Date(n.datum + "T00:00:00") - today) / 86400000);
     if (days >= 0) {
       const wer = (n.wer || []).length === people.length ? "zusammen" : people.filter((id) => (n.wer || []).includes(id)).map(name).join(", ");
-      $("#next .countdown strong").textContent = days === 0 ? "Heute" : days;
-      $("#next .countdown span").textContent = days === 0 ? "" : days === 1 ? "Tag" : "Tage";
+      $("#next .next-when").textContent = days === 0 ? "Heute" : days === 1 ? "Morgen" : `In ${days} Tagen`;
       $("#next .next-name").textContent = n.name;
-      $("#next .next-meta").textContent = [fmtDate(n.datum), n.ort, n.distanz, wer].filter(Boolean).join(" · ");
+      $("#next .next-meta").textContent = [fmtDate(n.datum), n.ort, n.distanz, wer].filter(Boolean).join(", ");
       $("#next").hidden = false;
       hasNext = true;
     }
   }
-  // ohne nächsten Start nimmt die Hero-Kachel die volle Breite
-  if (!hasNext) $("#hero-col").className = "col-12";
 
   // ---------- Bestzeiten: automatisch aus den Rennen + manuelle Einträge, je Distanz die schnellste ----------
   const PB_DIST = [
@@ -97,33 +96,22 @@
   };
   const pbs = Object.fromEntries(people.map((id) => [id, bestOf(id)]));
 
-  // ---------- Bestzeiten als Tabs ----------
-  if (!show.bestzeiten) {
+  // ---------- Bestzeiten: eine Liste je Person ----------
+  if (!show.bestzeiten || !people.some((id) => pbs[id].length)) {
     $("#bestzeiten").remove();
     document.querySelector('#nav a[href="#bestzeiten"]').parentElement.remove();
   }
-  const pbPeople = show.bestzeiten ? people.filter((id) => pbs[id].length) : [];
-  put("#pb-tabs", pbPeople.map((id, i) => `<li class="nav-item" role="presentation">
-      <button class="nav-link ${i === 0 ? "active" : ""}" id="tab-${id}" data-bs-toggle="pill" data-bs-target="#pane-${id}"
-        type="button" role="tab" aria-controls="pane-${id}" aria-selected="${i === 0}">
-        <span class="pdot ${pcls(id)}"></span>${esc(name(id))}
-      </button>
-    </li>`).join(""));
-  put("#pb-panes", pbPeople.map((id, i) => `<div class="tab-pane fade ${i === 0 ? "show active" : ""}" id="pane-${id}"
-      role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
-      <div class="row g-3">
-        ${pbs[id].map((pb) => `<div class="col-6 col-lg-3">
-          <article class="tile pb-tile ${pcls(id)}">
-            <p class="eyebrow">${esc(pb.distanz)}</p>
-            <p class="pb-time">${esc(pb.zeit)}</p>
-            ${Number.isFinite(pb.km) && pb.km > 0 ? `<span class="pb-pace">${pace(pb.zeit, pb.km)}</span>` : ""}
-            <p class="pb-where">${esc(pb.rennen || "")}${pb.jahr ? " · " + pb.jahr : ""}</p>
-          </article>
-        </div>`).join("")}
-      </div>
+  put("#pbs", people.filter((id) => pbs[id].length).map((id) => `<div>
+      <h3>${esc(name(id))}</h3>
+      <ul class="list-unstyled m-0">${pbs[id].map((pb) => `<li>
+        <span class="pb-dist">${esc(pb.distanz)}</span>
+        <strong class="pb-time">${esc(pb.zeit)}</strong>
+        <span class="pb-where">${esc([pb.rennen, pb.jahr].filter(Boolean).join(", "))}</span>
+        <span class="pb-pace">${Number.isFinite(pb.km) && pb.km > 0 ? pace(pb.zeit, pb.km) : ""}</span>
+      </li>`).join("")}</ul>
     </div>`).join(""));
 
-  // ---------- Rennen: Jahre als Kapitel, Rennen mit Fotos oder Notiz als Erlebnis-Kacheln ----------
+  // ---------- Rennen: Jahre als Kapitel, Rennen mit Fotos groß, die übrigen als Zeilen ----------
   const filterEl = put("#filter",
     [["alle", "Alle"], ["zusammen", "Zusammen"], ...people.map((id) => [id, name(id)])]
       .map(([k, label], i) => `<button type="button" class="btn" data-f="${k}" aria-pressed="${i === 0}">${esc(label)}</button>`)
@@ -136,49 +124,47 @@
   });
 
   const STATUS = { dns: "nicht gestartet", dnf: "nicht ins Ziel gekommen" };
-  const badge = (r) => (isTogether(r) ? '<span class="badge-together">Zusammen</span>' : "");
-  const isHighlight = (r) => (r.fotos || []).length > 0 || !!r.notiz;
+  const hasPhotos = (r) => (r.fotos || []).length > 0;
 
-  const raceHTML = (r) => `<li class="race row g-2 g-lg-0 align-items-center">
-      <span class="col-6 col-lg-2 race-date order-1">${fmtDate(r.datum)}</span>
-      <div class="col-12 col-lg-4 order-3 order-lg-2">
-        <p class="race-name">${esc(r.name)}${badge(r)}</p>
+  // Ergebnis einer Person: Zeit, DNS/DNF oder nur „dabei“, darunter die Startnummer
+  const resultHTML = (r, id) => {
+    if (!runnersOf(r).includes(id)) return '<div class="res res-none" aria-hidden="true">–</div>';
+    const st = statusOf(r, id), bib = show.startnummern && bibOf(r, id);
+    const res = st ? (show.status ? `<abbr title="${STATUS[st]}">${st.toUpperCase()}</abbr>` : "dabei")
+      : !show.zeiten ? "dabei"
+      : r.zeiten[id] ? `<strong>${esc(r.zeiten[id])}</strong>` : '<span class="muted">Zeit folgt</span>';
+    return `<div class="res"><span class="res-name">${esc(name(id))}</span> ${res}${bib ? ` <span class="res-bib">Nr. ${esc(bib)}</span>` : ""}</div>`;
+  };
+  const noteHTML = (r) => (r.notiz ? `<p class="race-note">${esc(r.notiz)}</p>` : "") +
+    (show.zeiten && r.inoffiziell ? '<p class="race-ort">Ohne offizielle Zeitnahme</p>' : "");
+
+  const raceHTML = (r) => `<li class="race">
+      <time class="race-date" datetime="${r.datum}">${fmtDay(r.datum)}</time>
+      <div class="race-main">
+        <h4 class="race-name">${esc(r.name)}</h4>
         <p class="race-ort">${esc(r.ort)}</p>
+        ${noteHTML(r)}
       </div>
-      <span class="col-6 col-lg-1 text-end race-km order-2 order-lg-3">${fmtKm(r.km)}<small class="d-lg-none"> km</small></span>
-      ${timesHTML(r, "col-12 col-lg-5 ps-lg-4 order-4")}
+      <span class="race-km">${fmtKm(r.km)} km</span>
+      ${people.map((id) => resultHTML(r, id)).join("")}
     </li>`;
 
-  const cardHTML = (r) => {
-    const fotos = r.fotos || [];
-    return `<div class="col-md-6 col-xl-4">
-      <article class="hl-card">
-        ${fotos.length ? `<button type="button" class="hl-photo" data-race="${races.indexOf(r)}" data-i="0"
-            aria-label="${fotos.length > 1 ? `Alle ${fotos.length} Fotos ansehen` : "Foto ansehen"}">
-          <img src="uploads/rennen/thumb/${esc(fotos[0].datei)}" alt="" loading="lazy" width="640" height="400">
-          ${fotos.length > 1 ? `<span class="hl-count">${fotos.length} Fotos</span>` : ""}
-        </button>` : ""}
-        <div class="hl-body">
-          <p class="race-date">${fmtDate(r.datum)}${r.ort ? " · " + esc(r.ort) : ""}</p>
-          <p class="race-name">${esc(r.name)}${badge(r)}</p>
-          ${r.notiz ? `<p class="hl-note">„${esc(r.notiz)}“</p>` : ""}
-          <div class="hl-foot"><span class="race-km">${fmtKm(r.km)}<small> km</small></span>${timesHTML(r, "")}</div>
-        </div>
-      </article>
-    </div>`;
-  };
+  const photoHTML = (r) => `<li class="photo-race">
+      <button type="button" class="hl-photo" data-race="${races.indexOf(r)}" data-i="0"
+          aria-label="${esc(r.name)}: ${r.fotos.length > 1 ? `alle ${r.fotos.length} Fotos ansehen` : "Foto ansehen"}">
+        <img src="uploads/rennen/thumb/${esc(r.fotos[0].datei)}" alt="" loading="lazy" width="640" height="427">
+        ${r.fotos.length > 1 ? `<span class="hl-count">${r.fotos.length} Fotos</span>` : ""}
+      </button>
+      <h4 class="race-name">${esc(r.name)}</h4>
+      <p class="race-ort">${[fmtDay(r.datum), esc(r.ort), fmtKm(r.km) + " km"].filter(Boolean).join(", ")}</p>
+      ${noteHTML(r)}
+      <div class="photo-res">${people.filter((id) => runnersOf(r).includes(id)).map((id) => resultHTML(r, id)).join("")}</div>
+    </li>`;
 
-  function timesHTML(r, cls) {
-    return `<ul class="race-times list-unstyled m-0 ${cls}">${runnersOf(r)
-        .map((id) => `<li><span class="pdot ${pcls(id)}"></span>${esc(name(id))} ${statusOf(r, id)
-          ? show.status ? `<abbr class="race-status" title="${STATUS[statusOf(r, id)]}">${statusOf(r, id).toUpperCase()}</abbr>` : ""
-          : !show.zeiten ? ""
-          : r.zeiten[id]
-          ? `<strong>${esc(r.zeiten[id])}</strong>`
-          : '<span class="time-missing">Zeit folgt</span>'}${show.startnummern && bibOf(r, id)
-          ? `<span class="race-bib"><span class="visually-hidden">Startnummer </span>#${bibOf(r, id)}</span>` : ""}</li>`)
-        .join("")}${show.zeiten && r.inoffiziell ? '<li class="race-unofficial">ohne offizielle Zeitnahme</li>' : ""}</ul>`;
-  }
+  // Spaltenköpfe nur fürs Auge: jede Zeile nennt die Namen selbst (für Screenreader und schmale Bildschirme)
+  const headHTML = `<div class="race race-head" aria-hidden="true"><span>Datum</span><span>Rennen</span><span class="race-km">Strecke</span>${
+    people.map((id) => `<span class="res">${esc(name(id))}</span>`).join("")}</div>`;
+  $("#races").style.setProperty("--people", people.length);
 
   // Aufgeklappte Jahre bleiben beim Filtern offen; am Anfang nur das neueste
   const openYears = new Set();
@@ -191,12 +177,13 @@
       byYear.set(y, [...(byYear.get(y) || []), r]);
     });
     const years = [...byYear.keys()];  // neueste zuerst, wie races
-    if (!openYears.size && years.length) openYears.add(years[0]);
+    if (years.length && !years.some((y) => openYears.has(y))) openYears.add(years[0]);
+    $("#race-status").textContent = `${list.length} Rennen`;
 
     // Jahresband: alt -> neu, Balken = Anzahl Rennen
     const max = Math.max(1, ...[...byYear.values()].map((l) => l.length));
     put("#year-band", years.length > 1 ? [...years].reverse().map((y) => `<button type="button" class="year-chip" data-year="${y}"
-        aria-pressed="${openYears.has(y)}" aria-label="${y}: ${byYear.get(y).length} Rennen">
+        aria-controls="jahr-${y}" aria-expanded="${openYears.has(y)}" aria-label="${y}: ${byYear.get(y).length} Rennen">
         <span class="year-bar"><span style="height:${Math.round((byYear.get(y).length / max) * 100)}%"></span></span>${y}
       </button>`).join("") : "");
 
@@ -204,16 +191,16 @@
       const l = byYear.get(y);
       const km = l.reduce((sum, r) => sum + r.km, 0);
       const tog = l.filter(isTogether).length;
-      const hl = l.filter(isHighlight), rest = l.filter((r) => !isHighlight(r));
-      return `<details class="tile race-year" id="jahr-${y}" data-year="${y}" ${openYears.has(y) ? "open" : ""}>
+      const withPhotos = l.filter(hasPhotos), rest = l.filter((r) => !hasPhotos(r));
+      return `<details class="race-year" id="jahr-${y}" data-year="${y}" ${openYears.has(y) ? "open" : ""}>
         <summary class="year-head">
-          <span class="year-n">${y}</span>
-          <span class="year-sum">${l.length} Rennen · ${fmtKm(km)} km${filter !== "zusammen" ? ` · ${tog} zusammen` : ""}</span>
+          <h3 class="year-n">${y}</h3>
+          <span class="year-sum">${l.length} Rennen, ${fmtKm(km)} km${filter !== "zusammen" && tog ? `, ${tog} zusammen` : ""}</span>
         </summary>
-        ${hl.length ? `<div class="year-hl"><div class="row g-3">${hl.map(cardHTML).join("")}</div></div>` : ""}
-        ${rest.length ? `<ol class="races list-unstyled m-0">${rest.map(raceHTML).join("")}</ol>` : ""}
+        ${withPhotos.length ? `<ul class="photo-races list-unstyled">${withPhotos.map(photoHTML).join("")}</ul>` : ""}
+        ${rest.length ? `${headHTML}<ol class="list-unstyled m-0">${rest.map(raceHTML).join("")}</ol>` : ""}
       </details>`;
-    }).join("") : `<p class="tile text-body-secondary">Hier ist noch nichts. Zeit, sich anzumelden.</p>`);
+    }).join("") : `<p class="muted">Hier ist noch nichts. Zeit, sich anzumelden.</p>`);
   };
 
   const racesEl = $("#races"), bandEl = $("#year-band");
@@ -222,13 +209,14 @@
     if (!y) return;
     e.target.open ? openYears.add(y) : openYears.delete(y);
     const chip = bandEl.querySelector(`[data-year="${y}"]`);
-    if (chip) chip.setAttribute("aria-pressed", e.target.open);
+    if (chip) chip.setAttribute("aria-expanded", e.target.open);
   }, true);  // toggle steigt nicht auf
   bandEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-year]");
     if (!b) return;
     const d = $(`#jahr-${b.dataset.year}`);
     d.open = true;
+    d.querySelector("summary").focus({ preventScroll: true });
     d.scrollIntoView({ block: "start" });  // weich oder nicht regelt scroll-behavior im CSS
   });
 
@@ -244,7 +232,7 @@
     const fotos = r.fotos || [];
     const old = bootstrap.Carousel.getInstance(car);
     if (old) old.dispose();
-    $("#gallery-title").textContent = `${r.name} · ${fmtDate(r.datum)}`;
+    $("#gallery-title").textContent = `${r.name}, ${fmtDate(r.datum)}`;
     put("#gallery-carousel .carousel-inner", fotos.map((f, j) => `<div class="carousel-item ${j === start ? "active" : ""}">
         <figure class="m-0">
           <img src="uploads/rennen/${esc(f.datei)}" alt="${esc(f.text || `Foto ${j + 1} vom ${r.name}`)}" width="${f.w}" height="${f.h}">
@@ -276,6 +264,7 @@
     render();
   });
   render();
+  bandEl.scrollLeft = bandEl.scrollWidth;  // schmal: neueste Jahre zuerst sichtbar
 
   // ---------- Karte der Laufstädte ----------
   // Ländergrenzen liegen selbst gehostet in assets/karte/welt.json und werden erst kurz vor der Karte geladen.
@@ -319,8 +308,8 @@
 
     const placeHTML = (p) => `<div class="map-place">
         <h3>${esc(p.ort)} <span>${p.next ? "nächster Start" : `${p.races.length} Rennen`}</span></h3>
-        ${p.next ? `<p class="m-0">${esc(n.name)} · ${fmtDate(n.datum)}</p>` : `<ul class="list-unstyled m-0">${p.races.map((r) =>
-          `<li><span class="map-date">${fmtDate(r.datum)}</span><span class="map-name">${esc(r.name)}${badge(r)}</span><span class="map-km">${fmtKm(r.km)} km</span></li>`).join("")}</ul>`}
+        ${p.next ? `<p class="m-0">${esc(n.name)}, ${fmtDate(n.datum)}</p>` : `<ul class="list-unstyled m-0">${p.races.map((r) =>
+          `<li><span class="map-date">${fmtDate(r.datum)}</span><span class="map-name">${esc(r.name)}</span><span class="map-km">${fmtKm(r.km)} km</span></li>`).join("")}</ul>`}
       </div>`;
     const showPanel = (cluster) => {
       active = cluster ? cluster.key : null;
@@ -365,12 +354,25 @@
           const size = c.count ? Math.min(54, 20 + Math.sqrt(c.count) * 5) : 20;
           const names = c.items.map((p) => p.ort);
           const label = names[0] + (names.length > 1 ? ` +${names.length - 1}` : "");
-          return `<button type="button" class="map-pin ${c.count ? "" : "is-next"} ${c.x > W * 0.72 ? "label-left" : ""}" data-key="${esc(c.key)}" aria-pressed="${c.key === active}"
+          return `<button type="button" class="map-pin ${c.count ? "" : "is-next"} " data-key="${esc(c.key)}" aria-pressed="${c.key === active}"
               style="left:${((c.x / W) * 100).toFixed(2)}%;top:${((c.y / H) * 100).toFixed(2)}%;--s:${size.toFixed(0)}px"
               aria-label="${esc(names.join(", "))}: ${c.count ? `${c.count} Rennen` : "nächster Start"}">
             <span class="map-dot">${c.count > 1 ? c.count : ""}</span><span class="map-label">${esc(label)}</span>
           </button>`;
         }).join("");
+      // Beschriftung rechts, sonst links; ist beides belegt, erscheint sie erst bei Zeiger, Fokus oder Auswahl
+      const pins = [...mapEl.querySelectorAll(".map-pin")];
+      const box = (el) => el.getBoundingClientRect();
+      const area = box(mapEl), taken = pins.map((p) => box(p.firstElementChild));
+      const free = (b) => b.left >= area.left && b.right <= area.right &&
+        !taken.some((t) => b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top);
+      pins.forEach((p) => {
+        const label = p.lastElementChild;
+        if (!free(box(label))) p.classList.add("label-left");
+        if (free(box(label))) { taken.push(box(label)); return; }
+        p.classList.add("label-hidden");
+        if (box(label).left < area.left) p.classList.remove("label-left");
+      });
       mapEl._clusters = clusters;
       if (active && !clusters.some((c) => c.key === active)) showPanel(null);
     };
@@ -396,7 +398,7 @@
         if (c) lands.add(c.name);
       });
       $("#map-sum").textContent = `${places.length} ${places.length === 1 ? "Ort" : "Orte"}` +
-        (lands.size ? ` in ${lands.size} ${lands.size === 1 ? "Land" : "Ländern"}` : "");
+        (lands.size ? ` in ${lands.size} ${lands.size === 1 ? "Land" : "Ländern"}` : "") + ".";
       draw();
       let t;
       addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });
@@ -417,23 +419,19 @@
   const wishes = [...(D.wunschliste || [])].sort((x, y) => x.erledigt - y.erledigt);
   if (wishes.length) {
     const done = wishes.filter((w) => w.erledigt).length;
-    put("#wish-progress", `${done} von ${wishes.length} abgehakt.`);
-    const bar = $("#wish-bar");
-    bar.setAttribute("aria-valuenow", done);
-    bar.setAttribute("aria-valuemin", 0);
-    bar.setAttribute("aria-valuemax", wishes.length);
-    bar.dataset.pct = (done / wishes.length) * 100;
+    put("#wish-progress", `${done} von ${wishes.length} geschafft.`);
     put("#wishlist", wishes
-      .map((w) => `<li class="list-group-item ${w.erledigt ? "done" : ""}">
-        <span class="wish-check" aria-hidden="true">${w.erledigt ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : ""}</span>
+      .map((w) => `<li class="${w.erledigt ? "done" : ""}">
         <div>
-          <p class="wish-name">${w.erledigt ? '<span class="visually-hidden">Erledigt: </span>' : ""}${esc(w.name)}</p>
+          <p class="wish-name">${esc(w.name)}</p>
           ${w.notiz ? `<p class="wish-note">${esc(w.notiz)}</p>` : ""}
         </div>
+        ${w.erledigt ? '<span class="wish-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Geschafft</span>' : ""}
       </li>`)
       .join(""));
   } else if ($("#liste")) {
-    $("#liste").hidden = true;
+    $("#liste").remove();
+    document.querySelector('#nav a[href="#liste"]').parentElement.remove();
   }
 
   // ---------- Links ----------
@@ -441,30 +439,9 @@
     .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`)
     .join(""));
 
-  // ---------- Navigation: Linie beim Scrollen, Menü schließt nach Klick ----------
-  const nav = $(".sh-nav");
-  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  // ---------- Navigation: Menü schließt nach Klick ----------
   document.querySelectorAll("#nav .nav-link").forEach((a) => a.addEventListener("click", () => {
     const c = window.bootstrap && bootstrap.Collapse.getInstance($("#nav"));
     if (c) c.hide();
   }));
-
-  // ---------- Auftauchen + Fortschrittsbalken ----------
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const targets = document.querySelectorAll(".section, footer .tile");
-  const fillBar = () => { const b = $("#wish-bar"); if (b) b.firstElementChild.style.width = b.dataset.pct + "%"; };
-  if (reduce || !("IntersectionObserver" in window)) {
-    fillBar();
-  } else {
-    targets.forEach((el) => el.classList.add("js-reveal"));
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      if (e.target.id === "liste") fillBar();
-      io.unobserve(e.target);
-    }), { rootMargin: "0px 0px -10% 0px" });
-    targets.forEach((el) => io.observe(el));
-  }
 })();

@@ -24,15 +24,15 @@ const FOTOS_PER_RACE = 40;
  * Die Standardtexte stehen auch in index.html (für den Fall, dass data.js noch keine Texte hat).
  */
 const TEXTE = [
-    'heroLede'        => ['Startkachel: Satz nach den Namen', 'Zwei Freunde, eine feste Runde – und die sieht auf der Karte aus wie … *Italien*.', 200, 2],
+    'heroLede'        => ['Startbereich: Satz nach den Namen', 'Zwei Freunde, eine feste Runde – und die sieht auf der Karte aus wie … *Italien*.', 200, 2],
     'rundeTitel'      => ['Die Runde: Überschrift', 'Auf dem Formular stand: Teamname.', 100, 1],
     'rundeLead'       => ['Die Runde: Einleitung (groß)', 'Wir hatten keinen. Was wir hatten, war unsere feste Trainingsrunde – oben breit, unten ein Absatz und eine Spitze.', 400, 3],
-    'rundeText1'      => ['Die Runde: Absatz links', 'Auf der Karte sah sie immer gleich aus: Italien. Ein Stiefel. Also hieß sie ab da die Stiefelrunde.', 600, 3],
-    'rundeText2'      => ['Die Runde: Absatz rechts', 'Und wer die regelmäßig läuft, ist ein Stiefelheld. Der Name ist geblieben, die Runde laufen wir immer noch.', 600, 3],
-    'bestzeitenTitel' => ['Bestzeiten: Überschrift', 'Jede:r für sich.', 100, 1],
-    'rennenTitel'     => ['Rennen: Überschrift', 'Gelaufen.', 100, 1],
-    'karteTitel'      => ['Karte: Überschrift', 'Unterwegs.', 100, 1],
-    'listeTitel'      => ['Die Liste: Überschrift', 'Da wollen wir noch hin.', 100, 1],
+    'rundeText1'      => ['Die Runde: Erster Absatz', 'Auf der Karte sah sie immer gleich aus: Italien. Ein Stiefel. Also hieß sie ab da die Stiefelrunde.', 600, 3],
+    'rundeText2'      => ['Die Runde: Zweiter Absatz', 'Und wer die regelmäßig läuft, ist ein Stiefelheld. Der Name ist geblieben, die Runde laufen wir immer noch.', 600, 3],
+    'bestzeitenTitel' => ['Bestzeiten: Satz zur Überschrift', 'Jede:r für sich.', 100, 1],
+    'rennenTitel'     => ['Rennen: Satz zur Überschrift', 'Gelaufen.', 100, 1],
+    'karteTitel'      => ['Karte: Satz zur Überschrift', 'Unterwegs.', 100, 1],
+    'listeTitel'      => ['Die Liste: Satz zur Überschrift', 'Da wollen wir noch hin.', 100, 1],
     'footerTitel'     => ['Fußzeile', 'Bis zur nächsten Runde.', 100, 1],
 ];
 
