@@ -274,14 +274,18 @@
     const o = orte[ort];
     if (!o) return null;
     let p = pts.find((q) => q.ort === ort);
-    if (!p) pts.push((p = { ort, lat: o.lat, lon: o.lon, races: [], wishes: [] }));
+    if (!p) pts.push((p = { ort, lat: o.lat, lon: o.lon, races: [] }));
     return p;
   };
   races.forEach((r) => placeAt(r.ort)?.races.push(r));
   const places = [...pts];  // nur gelaufene Orte zählen in der Bilanz
-  (D.wunschliste || []).filter((w) => !w.erledigt).forEach((w) => placeAt(w.ort)?.wishes.push(w));
   const nextPlace = hasNext ? placeAt(n.ort) : null;
   if (nextPlace && !nextPlace.races.length) nextPlace.next = true;
+  // Ziele: im Backend von Hand eingetragene Orte, an denen noch kein Lauf war
+  Object.keys(orte).filter((ort) => orte[ort].ziel).forEach((ort) => {
+    const p = placeAt(ort);
+    if (!p.races.length && !p.next) p.wish = true;
+  });
 
   if (!show.karte || !places.length) {
     $("#karte").remove();
@@ -312,10 +316,9 @@
     const summary = (count, next, wish) =>
       [count && `${count} Rennen`, next && "nächster Start", wish && "da wollen wir noch hin"].filter(Boolean).join(", ");
     const placeHTML = (p) => `<div class="map-place">
-        <h3>${esc(p.ort)} <span>${summary(p.races.length, p.next, p.wishes.length)}</span></h3>
+        <h3>${esc(p.ort)} <span>${summary(p.races.length, p.next, p.wish)}</span></h3>
         ${p.next ? `<p class="m-0">${esc(n.name)}, ${fmtDate(n.datum)}</p>` : ""}
-        <ul class="list-unstyled m-0">${p.wishes.map((w) =>
-          `<li><span class="map-date">★ noch offen</span><span class="map-name">${esc(w.name)}</span></li>`).join("")}${p.races.map((r) =>
+        <ul class="list-unstyled m-0">${p.races.map((r) =>
           `<li><span class="map-date">${fmtDate(r.datum)}</span><span class="map-name">${esc(r.name)}</span><span class="map-km">${fmtKm(r.km)} km</span></li>`).join("")}</ul>
       </div>`;
     const showPanel = (cluster) => {
@@ -323,7 +326,7 @@
       mapEl.querySelectorAll(".map-pin").forEach((b) => b.setAttribute("aria-pressed", b.dataset.key === active));
       panel.innerHTML = cluster
         ? cluster.items.map(placeHTML).join("")
-        : `<p class="map-hint">Auf einen Punkt tippen, um die Rennen dort zu sehen.${pts.some((p) => p.wishes.length) ? " ★ = da wollen wir noch hin." : ""}</p>`;
+        : `<p class="map-hint">Auf einen Punkt tippen, um die Rennen dort zu sehen.${pts.some((p) => p.wish) ? " ★ = da wollen wir noch hin." : ""}</p>`;
     };
 
     const draw = () => {
@@ -354,7 +357,7 @@
         c.key = c.items.map((p) => p.ort).join("|");
         c.count = c.items.reduce((s, p) => s + p.races.length, 0);
         c.next = c.items.some((p) => p.next);
-        c.wish = c.items.some((p) => p.wishes.length);
+        c.wish = c.items.some((p) => p.wish);
       });
 
       mapEl.innerHTML = `<svg viewBox="${vx} ${vy} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">

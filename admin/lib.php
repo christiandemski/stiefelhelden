@@ -479,35 +479,36 @@ function validate(array $in, array $current): array
         $out['rennen'][] = $row;
     }
 
-    // Wunschliste
-    $out['wunschliste'] = [];
-    foreach ((array) ($in['wunschliste'] ?? []) as $i => $w) {
-        $out['wunschliste'][] = [
-            'name'     => $str($w['name'] ?? '', 'Liste #' . ($i + 1) . ': Name', 80, true),
-            'ort'      => $str($w['ort'] ?? '', 'Liste #' . ($i + 1) . ': Ort', 80),
-            'notiz'    => $str($w['notiz'] ?? '', 'Liste #' . ($i + 1) . ': Notiz', 200),
-            'erledigt' => !empty($w['erledigt']),
-        ];
-    }
-
-    // Koordinaten je Ort (für die Karte) – nur Orte, die bei Rennen, beim nächsten Start oder in der Liste vorkommen
-    $used = array_flip(array_filter(array_merge(
-        array_column($out['rennen'], 'ort'),
-        array_column($out['wunschliste'], 'ort'),
-        [$out['naechsterStart']['ort'] ?? ''],
-    )));
+    // Koordinaten je Ort (für die Karte) – nur Orte, die bei Rennen oder beim nächsten Start vorkommen, und Ziele
+    $used = array_flip(array_filter(array_merge(array_column($out['rennen'], 'ort'), [$out['naechsterStart']['ort'] ?? ''])));
+    $gelaufen = array_column($out['rennen'], 'ort');
     $out['orte'] = [];
     foreach ((array) ($in['orte'] ?? []) as $ort => $o) {
         $lat = is_array($o) ? ($o['lat'] ?? null) : null;
         $lon = is_array($o) ? ($o['lon'] ?? null) : null;
-        if (!isset($used[$ort]) || ($lat === null || $lat === '') && ($lon === null || $lon === '')) {
+        // Ziel: von Hand eingetragen, dort war noch kein Lauf
+        $ziel = is_array($o) && !empty($o['ziel']) && !in_array((string) $ort, $gelaufen, true);
+        if ($ziel) {
+            $str((string) $ort, 'Ziel', 80, true);
+        }
+        if (!$ziel && (!isset($used[$ort]) || ($lat === null || $lat === '') && ($lon === null || $lon === ''))) {
             continue;
         }
         if (!is_numeric($lat) || !is_numeric($lon) || abs((float) $lat) > 90 || abs((float) $lon) > 180) {
             $err[] = "Ort „{$ort}“: Breite (−90 bis 90) und Länge (−180 bis 180) als Zahl angeben.";
             continue;
         }
-        $out['orte'][(string) $ort] = ['lat' => round((float) $lat, 4), 'lon' => round((float) $lon, 4)];
+        $out['orte'][(string) $ort] = ['lat' => round((float) $lat, 4), 'lon' => round((float) $lon, 4)] + ($ziel ? ['ziel' => true] : []);
+    }
+
+    // Wunschliste
+    $out['wunschliste'] = [];
+    foreach ((array) ($in['wunschliste'] ?? []) as $i => $w) {
+        $out['wunschliste'][] = [
+            'name'     => $str($w['name'] ?? '', 'Liste #' . ($i + 1) . ': Name', 80, true),
+            'notiz'    => $str($w['notiz'] ?? '', 'Liste #' . ($i + 1) . ': Notiz', 200),
+            'erledigt' => !empty($w['erledigt']),
+        ];
     }
 
     // Links: nur http(s) oder "#"

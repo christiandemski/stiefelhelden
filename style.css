@@ -264,7 +264,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
   background: var(--green); border: 2px solid var(--navy);
 }
 .map-pin.is-next .map-dot { background: var(--surface); border: 2px dashed var(--ink); }
-/* Wunschziel: Stern im leeren Punkt, sonst (dort schon gelaufen oder nächster Start) als kleine Marke am Rand */
+/* Wunschziel: Stern im leeren Punkt, sonst (mit gelaufenen Orten zusammengefasst) als kleine Marke am Rand */
 .map-pin.is-wish .map-dot { background: var(--surface); border-color: var(--ink); color: var(--ink); }
 .map-pin.has-wish .map-dot::after { content: "★"; line-height: 1; }
 .map-pin.has-wish:not(.is-wish) .map-dot::after {

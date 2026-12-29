@@ -150,8 +150,12 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
             <h2 class="m-0">Orte</h2>
             <button type="button" class="btn btn-green btn-sm px-3" data-act="geo-all">Fehlende suchen</button>
           </div>
-          <p class="hint">Für die Karte. Die Orte kommen von selbst aus den Rennen und der Liste. „Suchen“ holt die Koordinaten bei OpenStreetMap (bei „Essen/Mülheim“ wird nach „Essen“ gesucht). Passt ein Treffer nicht, Koordinaten von Hand eintragen – z.&nbsp;B. aus einer Karten-App per Rechtsklick auf den Ort.</p>
+          <p class="hint">Für die Karte. Die Orte kommen von selbst aus den Rennen. Wo ihr noch hinwollt, tragt ihr unten als Ziel ein: Es erscheint als Stern auf der Karte, bis dort ein Rennen steht. „Suchen“ holt die Koordinaten bei OpenStreetMap (bei „Essen/Mülheim“ wird nach „Essen“ gesucht). Passt ein Treffer nicht, Koordinaten von Hand eintragen – z.&nbsp;B. aus einer Karten-App per Rechtsklick auf den Ort.</p>
           <div data-render="orte"></div>
+          <form class="d-flex gap-2 mt-3" id="add-ziel">
+            <input class="form-control form-control-sm" id="ziel-ort" maxlength="80" placeholder="Neues Ziel, z. B. Rom" aria-label="Neues Ziel" required>
+            <button class="btn btn-outline-secondary btn-sm text-nowrap">+ Ziel</button>
+          </form>
         </section>
 
         <section class="tile admin-section" id="s-liste">
@@ -159,7 +163,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
             <h2 class="m-0">Die Liste</h2>
             <button type="button" class="btn btn-green btn-sm px-3" data-act="add-wish">+ Eintrag</button>
           </div>
-          <p class="hint">Rennen, die ihr noch laufen wollt. Haken setzen, wenn geschafft. Mit Ort (z.&nbsp;B. „Rom“) erscheint der Eintrag als Stern auf der Karte, bis er geschafft ist – dazu unter „Orte“ einmal „Fehlende suchen“ drücken.</p>
+          <p class="hint">Rennen, die ihr noch laufen wollt. Haken setzen, wenn geschafft.</p>
           <div data-render="liste"></div>
         </section>
 
