@@ -15,7 +15,7 @@ Team-Seite mit kleinem Backend zur Pflege. Kein Build, kein Framework, keine Dat
 | `data/config.php`       | Passwort-Hash fürs Backend (wird erzeugt, nicht ins Repo)              |
 | `admin/`                | Das Backend                                                            |
 | `assets/logo.jpg`       | Logo – einfach durch das neue ersetzen (gleicher Name)                 |
-| `assets/vendor/`        | Bootstrap 5.3.3, Open Sans und Schoolbell für die Tafel (lokal statt CDN/Google Fonts)           |
+| `assets/vendor/`        | Bootstrap 5.3.3, Open Sans sowie Schoolbell und Rokkitt für die Tafel (lokal statt CDN/Google Fonts)           |
 | `assets/karte/welt.json` | Ländergrenzen für die Karte: Natural Earth 1:50m (gemeinfrei), vereinfacht auf ca. 3 km |
 
 ## Lokal mit DDEV

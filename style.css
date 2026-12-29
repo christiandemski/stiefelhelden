@@ -288,23 +288,31 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 /* ---------- Liste: Schultafel, in Hell und Dunkel gleich ---------- */
 /* Schoolbell – lokal, Apache License 2.0 */
 @font-face { font-family: "Schoolbell"; src: url(assets/vendor/fonts/schoolbell-latin.woff2) format("woff2"); font-display: swap; }
+/* Rokkitt 800 – lokal, SIL Open Font License 1.1 */
+@font-face { font-family: "Rokkitt"; font-weight: 800; src: url(assets/vendor/fonts/rokkitt-800-latin.woff2) format("woff2"); font-display: swap; }
 .chalk-filter { position: absolute; }
 .board {
-  position: relative; padding: clamp(1.5rem, 4vw, 3.25rem); color: #f4f2e9;
-  border: 12px solid #a27c50; border-bottom-width: 20px; border-radius: 4px;
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 3.25rem) 0; color: #f4f2e9; border-radius: 4px;
   /* verwischte Kreide vom letzten Wischen */
   background:
-    radial-gradient(60% 30% at 72% 22%, rgba(255, 255, 255, .06), transparent),
-    radial-gradient(45% 22% at 25% 78%, rgba(255, 255, 255, .055), transparent),
-    linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .03) 48%, transparent 60%),
-    #26332e;
+    radial-gradient(60% 30% at 72% 22%, rgba(255, 255, 255, .035), transparent),
+    radial-gradient(45% 22% at 25% 78%, rgba(255, 255, 255, .03), transparent),
+    #1f1f1f;
 }
-/* Kreidestücke auf der Ablage */
-.board::before, .board::after { content: ""; position: absolute; bottom: 0; height: 8px; border-radius: 2px; }
-.board::before { right: 3rem; width: 3.25rem; background: #f4f2e9; }
-.board::after { right: 7.25rem; width: 1.9rem; background: #9df08f; }
+/* Sechs Metallhaken an der Unterkante */
+.board::after {
+  content: ""; display: block; height: 2.5rem; margin-top: 2.5rem; padding-bottom: 1.5rem; box-sizing: content-box;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v22q0 5 5 5h3q4 0 4-4v-5' stroke='%23000' stroke-opacity='.55' stroke-width='6'/%3E%3Cpath d='M9 4v22q0 5 5 5h3q4 0 4-4v-5' stroke='%23a9adb0' stroke-width='5.5'/%3E%3Cpath d='M8 4v22q0 6 6 6' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") 0 0 / calc(100% / 6) 2.5rem repeat-x;
+}
 .board-text { font-family: "Schoolbell", "Open Sans", cursive; filter: url(#chalk); }
-.board .section-title { font-size: clamp(2.5rem, 5vw, 3.6rem); font-weight: 400; letter-spacing: 0; color: inherit; }
+/* Fette Buchstaben, mit schrägen Kreidestrichen ausgemalt */
+.board .section-title {
+  width: fit-content; font-family: "Rokkitt", serif; font-size: clamp(3.2rem, 7vw, 5rem); font-weight: 800; line-height: 1; letter-spacing: .02em; word-spacing: -.15em;
+  color: transparent; -webkit-text-stroke: 1px #f4f2e9; -webkit-background-clip: text; background-clip: text;
+  background-image:
+    repeating-linear-gradient(128deg, transparent 0 5px, rgba(31, 31, 31, .6) 5px 6px, transparent 6px 13px, rgba(31, 31, 31, .45) 13px 14.5px, transparent 14.5px 17px),
+    linear-gradient(#f4f2e9, #f4f2e9);
+}
 .board .section-sub { font-size: 1.35rem; color: inherit; }
 .wishlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.6rem 3rem; margin: 2.25rem 0 0; }
 .wishlist li { display: flex; gap: 1rem; }
@@ -313,7 +321,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .wish-name { font-size: 1.6rem; line-height: 1.25; margin: 0; }
 .wish-note { font-size: 1.25rem; line-height: 1.35; margin: .2rem 0 0; color: #e2e5dc; }
 .done .wish-name > span:last-child { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(244, 242, 233, .75); }
-@media (max-width: 575.98px) { .board { border-width: 8px; border-bottom-width: 16px; } .wish-name { font-size: 1.45rem; } }
+@media (max-width: 575.98px) { .wish-name { font-size: 1.45rem; } }
 
 /* ---------- Fußzeile ---------- */
 .site-footer { margin-top: clamp(4rem, 8vw, 6.5rem); background: var(--hero-bg); color: #fff; }
