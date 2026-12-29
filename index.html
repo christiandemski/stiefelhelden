@@ -12,7 +12,7 @@
   <link rel="icon" href="assets/logo.jpg">
   <link rel="stylesheet" href="assets/vendor/fonts/open-sans.css">
   <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="theme.js?v=2"></script>
 </head>
 <body data-bs-spy="scroll" data-bs-target="#nav" data-bs-root-margin="-20% 0px -70%">
@@ -121,13 +121,20 @@
     </section>
 
     <section class="container section" id="liste">
-      <div class="row g-4 g-lg-5">
-        <div class="col-lg-5">
+      <!-- Kreide: raue Kanten und Körnung für alles, was auf der Tafel steht -->
+      <svg class="chalk-filter" width="0" height="0" aria-hidden="true">
+        <filter id="chalk" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" result="rough"/>
+          <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.45" result="grain"/>
+          <feComposite in="rough" in2="grain" operator="in"/>
+        </filter>
+      </svg>
+      <div class="board">
+        <div class="board-text">
           <h2 class="section-title">Die Liste</h2>
           <p class="section-sub"><span data-text="listeTitel">Da wollen wir noch hin.</span> <span id="wish-progress"></span></p>
-        </div>
-        <div class="col-lg-7">
-          <ul class="wishlist list-unstyled m-0" id="wishlist"></ul>
+          <ul class="wishlist list-unstyled" id="wishlist"></ul>
         </div>
       </div>
     </section>
@@ -170,6 +177,6 @@
 
   <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="data.js"></script>
-  <script src="main.js?v=2"></script>
+  <script src="main.js?v=3"></script>
 </body>
 </html>

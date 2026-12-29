@@ -422,11 +422,11 @@
     put("#wish-progress", `${done} von ${wishes.length} geschafft.`);
     put("#wishlist", wishes
       .map((w) => `<li class="${w.erledigt ? "done" : ""}">
+        <svg class="wish-box" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7.5 L26.5 6 L27.5 27 L6.5 28 L4.5 6"/>${w.erledigt ? '<path class="wish-tick" d="M9 16 L15.5 23.5 L31 2"/>' : ""}</svg>
         <div>
-          <p class="wish-name">${esc(w.name)}</p>
+          <p class="wish-name">${w.erledigt ? '<span class="visually-hidden">Geschafft: </span>' : ""}<span>${esc(w.name)}</span></p>
           ${w.notiz ? `<p class="wish-note">${esc(w.notiz)}</p>` : ""}
         </div>
-        ${w.erledigt ? '<span class="wish-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Geschafft</span>' : ""}
       </li>`)
       .join(""));
   } else if ($("#liste")) {
