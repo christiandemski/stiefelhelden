@@ -479,8 +479,23 @@ function validate(array $in, array $current): array
         $out['rennen'][] = $row;
     }
 
-    // Koordinaten je Ort (für die Karte) – nur Orte, die bei Rennen oder beim nächsten Start vorkommen
-    $used = array_flip(array_filter(array_merge(array_column($out['rennen'], 'ort'), [$out['naechsterStart']['ort'] ?? ''])));
+    // Wunschliste
+    $out['wunschliste'] = [];
+    foreach ((array) ($in['wunschliste'] ?? []) as $i => $w) {
+        $out['wunschliste'][] = [
+            'name'     => $str($w['name'] ?? '', 'Liste #' . ($i + 1) . ': Name', 80, true),
+            'ort'      => $str($w['ort'] ?? '', 'Liste #' . ($i + 1) . ': Ort', 80),
+            'notiz'    => $str($w['notiz'] ?? '', 'Liste #' . ($i + 1) . ': Notiz', 200),
+            'erledigt' => !empty($w['erledigt']),
+        ];
+    }
+
+    // Koordinaten je Ort (für die Karte) – nur Orte, die bei Rennen, beim nächsten Start oder in der Liste vorkommen
+    $used = array_flip(array_filter(array_merge(
+        array_column($out['rennen'], 'ort'),
+        array_column($out['wunschliste'], 'ort'),
+        [$out['naechsterStart']['ort'] ?? ''],
+    )));
     $out['orte'] = [];
     foreach ((array) ($in['orte'] ?? []) as $ort => $o) {
         $lat = is_array($o) ? ($o['lat'] ?? null) : null;
@@ -493,16 +508,6 @@ function validate(array $in, array $current): array
             continue;
         }
         $out['orte'][(string) $ort] = ['lat' => round((float) $lat, 4), 'lon' => round((float) $lon, 4)];
-    }
-
-    // Wunschliste
-    $out['wunschliste'] = [];
-    foreach ((array) ($in['wunschliste'] ?? []) as $i => $w) {
-        $out['wunschliste'][] = [
-            'name'     => $str($w['name'] ?? '', 'Liste #' . ($i + 1) . ': Name', 80, true),
-            'notiz'    => $str($w['notiz'] ?? '', 'Liste #' . ($i + 1) . ': Notiz', 200),
-            'erledigt' => !empty($w['erledigt']),
-        ];
     }
 
     // Links: nur http(s) oder "#"

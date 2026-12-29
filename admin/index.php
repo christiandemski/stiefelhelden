@@ -150,7 +150,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
             <h2 class="m-0">Orte</h2>
             <button type="button" class="btn btn-green btn-sm px-3" data-act="geo-all">Fehlende suchen</button>
           </div>
-          <p class="hint">Für die Karte. Die Orte kommen von selbst aus den Rennen. „Suchen“ holt die Koordinaten bei OpenStreetMap (bei „Essen/Mülheim“ wird nach „Essen“ gesucht). Passt ein Treffer nicht, Koordinaten von Hand eintragen – z.&nbsp;B. aus einer Karten-App per Rechtsklick auf den Ort.</p>
+          <p class="hint">Für die Karte. Die Orte kommen von selbst aus den Rennen und der Liste. „Suchen“ holt die Koordinaten bei OpenStreetMap (bei „Essen/Mülheim“ wird nach „Essen“ gesucht). Passt ein Treffer nicht, Koordinaten von Hand eintragen – z.&nbsp;B. aus einer Karten-App per Rechtsklick auf den Ort.</p>
           <div data-render="orte"></div>
         </section>
 
@@ -159,7 +159,7 @@ $view = !is_configured() ? 'setup' : (is_logged_in() ? 'editor' : 'login');
             <h2 class="m-0">Die Liste</h2>
             <button type="button" class="btn btn-green btn-sm px-3" data-act="add-wish">+ Eintrag</button>
           </div>
-          <p class="hint">Rennen, die ihr noch laufen wollt. Haken setzen, wenn geschafft.</p>
+          <p class="hint">Rennen, die ihr noch laufen wollt. Haken setzen, wenn geschafft. Mit Ort (z.&nbsp;B. „Rom“) erscheint der Eintrag als Stern auf der Karte, bis er geschafft ist – dazu unter „Orte“ einmal „Fehlende suchen“ drücken.</p>
           <div data-render="liste"></div>
         </section>
 

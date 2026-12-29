@@ -269,22 +269,25 @@
   // ---------- Karte der Laufstädte ----------
   // Ländergrenzen liegen selbst gehostet in assets/karte/welt.json und werden erst kurz vor der Karte geladen.
   const orte = D.orte || {};
-  const places = [];
-  races.forEach((r) => {
-    const o = orte[r.ort];
-    if (!o) return;
-    let p = places.find((q) => q.ort === r.ort);
-    if (!p) places.push((p = { ort: r.ort, lat: o.lat, lon: o.lon, races: [] }));
-    p.races.push(r);
-  });
-  const nextPlace = hasNext && orte[n.ort] ? { ort: n.ort, lat: orte[n.ort].lat, lon: orte[n.ort].lon, races: [], next: true } : null;
+  const pts = [];
+  const placeAt = (ort) => {
+    const o = orte[ort];
+    if (!o) return null;
+    let p = pts.find((q) => q.ort === ort);
+    if (!p) pts.push((p = { ort, lat: o.lat, lon: o.lon, races: [], wishes: [] }));
+    return p;
+  };
+  races.forEach((r) => placeAt(r.ort)?.races.push(r));
+  const places = [...pts];  // nur gelaufene Orte zählen in der Bilanz
+  (D.wunschliste || []).filter((w) => !w.erledigt).forEach((w) => placeAt(w.ort)?.wishes.push(w));
+  const nextPlace = hasNext ? placeAt(n.ort) : null;
+  if (nextPlace && !nextPlace.races.length) nextPlace.next = true;
 
   if (!show.karte || !places.length) {
     $("#karte").remove();
     document.querySelector('#nav a[href="#karte"]').parentElement.remove();
   } else {
     const mapEl = $("#map"), panel = $("#map-panel");
-    const pts = nextPlace && !places.some((p) => p.ort === nextPlace.ort) ? [...places, nextPlace] : places;
     const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
     const k = Math.cos(((Math.min(...lats) + Math.max(...lats)) / 2) * Math.PI / 180);  // Länge stauchen wie auf der Karte
     const proj = (lon, lat) => [lon * k, -lat];
@@ -306,17 +309,21 @@
       return hit;
     };
 
+    const summary = (count, next, wish) =>
+      [count && `${count} Rennen`, next && "nächster Start", wish && "da wollen wir noch hin"].filter(Boolean).join(", ");
     const placeHTML = (p) => `<div class="map-place">
-        <h3>${esc(p.ort)} <span>${p.next ? "nächster Start" : `${p.races.length} Rennen`}</span></h3>
-        ${p.next ? `<p class="m-0">${esc(n.name)}, ${fmtDate(n.datum)}</p>` : `<ul class="list-unstyled m-0">${p.races.map((r) =>
-          `<li><span class="map-date">${fmtDate(r.datum)}</span><span class="map-name">${esc(r.name)}</span><span class="map-km">${fmtKm(r.km)} km</span></li>`).join("")}</ul>`}
+        <h3>${esc(p.ort)} <span>${summary(p.races.length, p.next, p.wishes.length)}</span></h3>
+        ${p.next ? `<p class="m-0">${esc(n.name)}, ${fmtDate(n.datum)}</p>` : ""}
+        <ul class="list-unstyled m-0">${p.wishes.map((w) =>
+          `<li><span class="map-date">★ noch offen</span><span class="map-name">${esc(w.name)}</span></li>`).join("")}${p.races.map((r) =>
+          `<li><span class="map-date">${fmtDate(r.datum)}</span><span class="map-name">${esc(r.name)}</span><span class="map-km">${fmtKm(r.km)} km</span></li>`).join("")}</ul>
       </div>`;
     const showPanel = (cluster) => {
       active = cluster ? cluster.key : null;
       mapEl.querySelectorAll(".map-pin").forEach((b) => b.setAttribute("aria-pressed", b.dataset.key === active));
       panel.innerHTML = cluster
         ? cluster.items.map(placeHTML).join("")
-        : `<p class="map-hint">Auf einen Punkt tippen, um die Rennen dort zu sehen.</p>`;
+        : `<p class="map-hint">Auf einen Punkt tippen, um die Rennen dort zu sehen.${pts.some((p) => p.wishes.length) ? " ★ = da wollen wir noch hin." : ""}</p>`;
     };
 
     const draw = () => {
@@ -346,6 +353,8 @@
       clusters.forEach((c) => {
         c.key = c.items.map((p) => p.ort).join("|");
         c.count = c.items.reduce((s, p) => s + p.races.length, 0);
+        c.next = c.items.some((p) => p.next);
+        c.wish = c.items.some((p) => p.wishes.length);
       });
 
       mapEl.innerHTML = `<svg viewBox="${vx} ${vy} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
@@ -354,9 +363,9 @@
           const size = c.count ? Math.min(54, 20 + Math.sqrt(c.count) * 5) : 20;
           const names = c.items.map((p) => p.ort);
           const label = names[0] + (names.length > 1 ? ` +${names.length - 1}` : "");
-          return `<button type="button" class="map-pin ${c.count ? "" : "is-next"} " data-key="${esc(c.key)}" aria-pressed="${c.key === active}"
+          return `<button type="button" class="map-pin ${c.count ? "" : c.next ? "is-next" : "is-wish"} ${c.wish ? "has-wish" : ""}" data-key="${esc(c.key)}" aria-pressed="${c.key === active}"
               style="left:${((c.x / W) * 100).toFixed(2)}%;top:${((c.y / H) * 100).toFixed(2)}%;--s:${size.toFixed(0)}px"
-              aria-label="${esc(names.join(", "))}: ${c.count ? `${c.count} Rennen` : "nächster Start"}">
+              aria-label="${esc(names.join(", "))}: ${summary(c.count, c.next, c.wish)}">
             <span class="map-dot">${c.count > 1 ? c.count : ""}</span><span class="map-label">${esc(label)}</span>
           </button>`;
         }).join("");

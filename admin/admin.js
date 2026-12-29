@@ -182,13 +182,13 @@
 
     orte: () => {
       orteNow = orteList();
-      if (!orteNow.length) return empty("Noch keine Orte – sie kommen aus den Rennen.");
+      if (!orteNow.length) return empty("Noch keine Orte – sie kommen aus den Rennen und der Liste.");
       return `<div class="table-responsive"><table class="table compact-table align-middle m-0">
         <thead><tr><th>Ort</th><th class="w-coord">Breite</th><th class="w-coord">Länge</th><th class="w-geo"><span class="visually-hidden">Aktionen</span></th></tr></thead>
         <tbody>${orteNow.map(([ort, n], i) => {
           const o = S.orte[ort] || {};
           return `<tr>
-            <td><span class="fw-bold">${esc(ort)}</span> <span class="text-body-secondary small">${n ? `${n} Rennen` : "nächster Start"}</span>
+            <td><span class="fw-bold">${esc(ort)}</span> <span class="text-body-secondary small">${n ? `${n} Rennen` : ort === ((S.naechsterStart || {}).ort || "").trim() ? "nächster Start" : "Die Liste"}</span>
               ${found.has(ort) ? `<div class="form-text mt-0">${esc(found.get(ort))}</div>` : ""}</td>
             <td><input class="form-control form-control-sm" type="number" step="any" inputmode="decimal" data-ort="${i}" data-coord="lat" value="${esc(o.lat)}" placeholder="51.4556" aria-label="Breite ${esc(ort)}"></td>
             <td><input class="form-control form-control-sm" type="number" step="any" inputmode="decimal" data-ort="${i}" data-coord="lon" value="${esc(o.lon)}" placeholder="7.0116" aria-label="Länge ${esc(ort)}"></td>
@@ -199,10 +199,11 @@
     },
 
     liste: () => S.wunschliste.length ? `<div class="table-responsive"><table class="table compact-table align-middle m-0">
-        <thead><tr><th class="w-check">Geschafft</th><th class="w-name">Rennen</th><th>Notiz</th><th class="w-tools"><span class="visually-hidden">Aktionen</span></th></tr></thead>
+        <thead><tr><th class="w-check">Geschafft</th><th class="w-name">Rennen</th><th class="w-time">Ort</th><th>Notiz</th><th class="w-tools"><span class="visually-hidden">Aktionen</span></th></tr></thead>
         <tbody>${S.wunschliste.map((w, i) => `<tr>
           <td class="text-center"><input class="form-check-input m-0" type="checkbox" data-bind="wunschliste.${i}.erledigt" ${w.erledigt ? "checked" : ""} aria-label="Geschafft (Zeile ${i + 1})"></td>
           ${cell(`Rennen (Zeile ${i + 1})`, `wunschliste.${i}.name`)}
+          ${cell(`Ort (Zeile ${i + 1})`, `wunschliste.${i}.ort`, { placeholder: "Rom" })}
           ${cell(`Notiz (Zeile ${i + 1})`, `wunschliste.${i}.notiz`)}
           <td>${tools(`wunschliste.${i}`)}</td>
         </tr>`).join("")}</tbody>
@@ -218,12 +219,12 @@
       </table></div>` : empty("Keine Links."),
   };
 
-  // Alle Orte aus den Rennen (häufigste zuerst), dazu der Ort des nächsten Starts
+  // Alle Orte aus den Rennen (häufigste zuerst), dazu nächster Start und Liste
   function orteList() {
     const m = new Map();
     S.rennen.forEach((r) => { const o = (r.ort || "").trim(); if (o) m.set(o, (m.get(o) || 0) + 1); });
     const next = ((S.naechsterStart || {}).ort || "").trim();
-    if (next && !m.has(next)) m.set(next, 0);
+    [next, ...S.wunschliste.map((w) => (w.ort || "").trim())].forEach((o) => { if (o && !m.has(o)) m.set(o, 0); });
     return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de"));
   }
 
@@ -282,8 +283,8 @@
       if (t) t.disabled = !!v;
     }
 
-    // Orte-Liste folgt den Orten der Rennen
-    if (/^(rennen\.\d+|naechsterStart)\.ort$/.test(el.dataset.bind)) render("orte");
+    // Orte-Liste folgt den Orten der Rennen und der Liste
+    if (/^(rennen\.\d+|wunschliste\.\d+|naechsterStart)\.ort$/.test(el.dataset.bind)) render("orte");
 
     // Kopfzeile eines Rennens live mitziehen
     const d = el.closest(".race-edit");
@@ -355,7 +356,7 @@
       const d = $(`.race-edit[data-index="${S.rennen.length - 1}"] input`);
       if (d) d.focus();
     } else if (act === "add-wish") {
-      S.wunschliste.push({ name: "", notiz: "", erledigt: false });
+      S.wunschliste.push({ name: "", ort: "", notiz: "", erledigt: false });
       render("liste");
     } else if (act === "add-link") {
       S.links.push({ label: "", url: "https://" });
@@ -372,6 +373,7 @@
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       render(ks[0] === "bestzeiten" ? "pbs" : ks[0] === "wunschliste" ? "liste" : ks[0]);
+      if (ks[0] === "wunschliste") render("orte");
     } else {
       return;
     }
